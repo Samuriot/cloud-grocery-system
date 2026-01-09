@@ -1,9 +1,5 @@
 package schema
 
-type Category struct {
-	Name string  `json:"category"`
-}
-
 // Product represents a product model
 type Product struct {
 	ID           string   `json:"id"`
