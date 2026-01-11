@@ -11,7 +11,7 @@ var MockProducts = []schema.Product{
 		Ingredients: []string{"Ingredient A", "Ingredient B"},
 		Price:       9.99,
 		ImageURL:    "http://example.com/image1.jpg",
-		Categories:  []schema.Category{{Name: "Category1"}, {Name: "Category2"}},
+		Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
 	},
 	{
 		ID:          "2",
@@ -20,6 +20,15 @@ var MockProducts = []schema.Product{
 		Ingredients: []string{"Ingredient C", "Ingredient D"},
 		Price:       19.99,
 		ImageURL:    "http://example.com/image2.jpg",
-		Categories:  []schema.Category{{Name: "Category3"}},
+		Categories:  []schema.Category{{Name: "produce"}},
+	},
+		{
+		ID:          "3",
+		Name:        "Mock Product 3",
+		Description: "This is a mock product",
+		Ingredients: []string{"Ingredient E", "Ingredient F"},
+		Price:       9.99,
+		ImageURL:    "http://example.com/image3.jpg",
+		Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
 	},
 }

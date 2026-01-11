@@ -5,44 +5,44 @@ import "4910/api/schema"
 // Mock Category data
 var MockCategories = []schema.Category{
 	{
-		Name: "Frozen",
+		Name: "frozen",
 		ParentCategory: nil,
 	},
 	{
-		Name: "Produce",
+		Name: "produce",
 		ParentCategory: nil,
 	},
 	{
-		Name: "Fresh Fruit",
-		ParentCategory: stringPtr("Produce"),
+		Name: "fresh-fruit",
+		ParentCategory: stringPtr("produce"),
 	},
 	{
-		Name: "Fresh Vegetables",
-		ParentCategory: stringPtr("Produce"),	
+		Name: "fresh-vegetables",
+		ParentCategory: stringPtr("produce"),	
 	},
 	{
-		Name: "Frozen Vegetables",
-		ParentCategory: stringPtr("Frozen"),
+		Name: "frozen-vegetables",
+		ParentCategory: stringPtr("frozen"),
 	},
 	{
-		Name: "Ice Cream",
-		ParentCategory: stringPtr("Frozen"),
+		Name: "ice-cream",
+		ParentCategory: stringPtr("frozen"),
 	},
 	{
-		Name: "Apples",
-		ParentCategory: stringPtr("Fresh Fruit"),
+		Name: "apples",
+		ParentCategory: stringPtr("fresh-fruit"),
 	},
 	{
-		Name: "Broccoli",
-		ParentCategory: stringPtr("Fresh Vegetables"),
+		Name: "broccoli",
+		ParentCategory: stringPtr("fresh-vegetables"),
 	},
 	{
-		Name: "Frozen Peas",
-		ParentCategory: stringPtr("Frozen Vegetables"),
+		Name: "frozen-peas",
+		ParentCategory: stringPtr("frozen-vegetables"),
 	},
 	{
-		Name: "Vanilla Ice Cream",
-		ParentCategory: stringPtr("Ice Cream"),
+		Name: "vanilla-ice-cream",
+		ParentCategory: stringPtr("ice-cream"),
 	},
 }
 
