@@ -26,7 +26,8 @@ func main() {
 	})
 
 	// Setup routes
-	routes.SetupProductRoutes(app)
+	routes.SetupProductRoutes(app)	
+	routes.SetupCategoryRoutes(app)
 
 	// Root endpoint
 	app.Get("/", func(c *fiber.Ctx) error {
