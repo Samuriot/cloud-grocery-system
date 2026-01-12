@@ -7,7 +7,7 @@
 
 ## Prerequisites
 - Go must be installed (>= Go 1.24.5)
-- NodeJS must be installed (>=Node v22.6.0)
+- NodeJS must be installed (>=Node v24.12.0)
 
 ## Backend Instructions
 ```
