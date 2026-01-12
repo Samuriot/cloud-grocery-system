@@ -15,3 +15,10 @@ cd backend
 go get .
 go run main.go
 ```
+
+## Frontend Instructions
+```
+cd frontend
+npm install
+npm run dev
+```
