@@ -29,11 +29,13 @@ export default function ProductEntity({ product }: { product: Product }) {
           {product.description && <ItemDescription>{product.description}</ItemDescription>}
         </ItemContent>
         <ItemFooter>
-          <div className="font-bold text-lg">
-            {priceDisplay}
-            {product.categories?.map((c, i) => (
-              <Badge key={i}>{c.name}</Badge>
-            ))}
+          <div className="flex items-center gap-3 text-lg">
+            <span className="font-bold mr-4">{priceDisplay}</span>
+            <div className="flex justify-between gap-2">
+              {product.categories?.map((c, i) => (
+                <Badge key={i}>{c.name}</Badge>
+              ))}
+            </div>
           </div>
         </ItemFooter>
       </Item>
