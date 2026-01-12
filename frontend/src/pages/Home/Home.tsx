@@ -1,5 +1,5 @@
 import ProductEntity from "@/components/ProductEntity/ProductEntity";
-import {useState, useEffect} from "react";
+import {useState, useEffect, useMemo} from "react";
 import axios from "axios";
 import SearchBar from "@/components/SearchBar/SearchBar";
 
@@ -12,9 +12,16 @@ type Product = {
   categories?: { name: string }[];
 };
 
+type Filters = {
+  category: string;
+};
+
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
+  const [currentFilters, setCurrentFilters] = useState<Filters>({
+    category: 'All Categories',
+  });
 
   useEffect(() => {
     axios.get("http://localhost:3000/api/products")
@@ -36,11 +43,34 @@ export default function Home() {
       });
   }, []);
 
+  // Filter products based on current filters
+  const filteredProducts = useMemo(() => {
+    return products.filter(product => {
+      // Category filter
+      if (currentFilters.category !== 'All Categories') {
+        const productCategories = product.categories?.map(cat => cat.name) || [];
+        if (!productCategories.includes(currentFilters.category)) {
+          return false;
+        }
+      }
+      
+      return true;
+    });
+  }, [products, currentFilters]);
+
+  const handleApplyFilters = (filters: Filters) => {
+    setCurrentFilters(filters);
+  };
+
   return (
-    <main className="max-w-7xl mx-auto p-4">
-      <SearchBar categories={categories} />
+    <main className="max-w-7xl mx-auto px-4 py-6">
+      <SearchBar
+        categories={categories}
+        onApplyFilters={handleApplyFilters}
+        currentFilters={currentFilters}
+      />
       <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch">
-        {products.map((p) => (
+        {filteredProducts.map((p) => (
           <ProductEntity key={p.id} product={p} />
         ))}
       </div>
