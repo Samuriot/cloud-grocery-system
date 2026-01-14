@@ -1,19 +1,16 @@
 package awsconfig
 
 import (
-    "context"
-    "fmt"
-    "mime/multipart"
-    "path/filepath"
-    "time"
-    "github.com/aws/aws-sdk-go-v2/aws"
-    "github.com/aws/aws-sdk-go-v2/service/s3"
+	"context"
+	"fmt"
+	"mime/multipart"
+	"path/filepath"
+	"time"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 )
 
 var s3Client *s3.Client = InitS3Client()
-
-const bucketName = "mysamplebucket"
-
 // UploadImage uploads an image to S3 and returns the public URL
 func UploadImage(file multipart.File, header *multipart.FileHeader, file_name string) (string, error) {
     // Generate a unique filename
@@ -22,7 +19,7 @@ func UploadImage(file multipart.File, header *multipart.FileHeader, file_name st
 
     // Upload to S3
     _, err := s3Client.PutObject(context.TODO(), &s3.PutObjectInput{
-        Bucket: aws.String(bucketName),
+        Bucket: aws.String(s3_bucket),
         Key:    aws.String(filename),
         Body:   file,
     })
@@ -31,7 +28,7 @@ func UploadImage(file multipart.File, header *multipart.FileHeader, file_name st
     }
 
     // Return the public URL (adjust for your region)
-    url := fmt.Sprintf("https://%s.s3.amazonaws.com/%s", bucketName, filename)
+    url := fmt.Sprintf("https://%s.s3.amazonaws.com/%s", s3_bucket, filename)
     return url, nil
 }
 
@@ -39,7 +36,7 @@ func UploadImage(file multipart.File, header *multipart.FileHeader, file_name st
 func GetPresignedURL(key string) (string, error) {
     presignClient := s3.NewPresignClient(s3Client)
     req, err := presignClient.PresignGetObject(context.TODO(), &s3.GetObjectInput{
-        Bucket: aws.String(bucketName),
+        Bucket: aws.String(s3_bucket),
         Key:    aws.String(key),
     }, s3.WithPresignExpires(15*time.Minute)) // Expires in 15 minutes
     if err != nil {
