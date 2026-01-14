@@ -6,8 +6,6 @@ import { Button } from "../ui/button";
 
 interface Filters {
     category: string;
-    minPrice: string;
-    maxPrice: string;
 }
 
 interface SearchBarProps {
@@ -28,7 +26,7 @@ export default function SearchBar({ categories, onApplyFilters, currentFilters }
 
     return (
         <div className="mb-8">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 bg-linear-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-4">
                 <div className="flex-1 min-w-0">
                     <InputGroup className="shadow-sm hover:shadow-md transition-shadow duration-200">
                         <InputGroupInput
