@@ -12,7 +12,7 @@ func SetupProductRoutes(app *fiber.App) {
 	productGroup.Get("/", controllers.GetAllProducts)
 	productGroup.Get("/:id", controllers.GetProductByID)
 	productGroup.Get("/category/:category", controllers.GetProductsByCategory)
-	// productGroup.Post("/", controllers.CreateProduct)
+	productGroup.Post("/", controllers.CreateProduct)
 	// productGroup.Put("/:id", controllers.UpdateProduct)
 	// productGroup.Delete("/:id", controllers.DeleteProduct)
 }
