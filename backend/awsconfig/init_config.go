@@ -23,13 +23,14 @@ func InitS3Client() *s3.Client {
 	s3_url := os.Getenv("S3_ENDPOINT_URL")
 	key := os.Getenv("AWS_ACCESS_KEY_ID")
 	secret := os.Getenv("AWS_SECRET_ACCESS_KEY")
+	sessionToken := os.Getenv("AWS_SESSION_TOKEN")
 	s3_bucket = os.Getenv("S3_BUCKET_NAME")
 
 	cfg, err := config.LoadDefaultConfig(
 		context.TODO(),
 		config.WithRegion(region),
 		config.WithCredentialsProvider(
-			credentials.NewStaticCredentialsProvider(key, secret, ""),
+			credentials.NewStaticCredentialsProvider(key, secret, sessionToken),
 		),
 		config.WithEndpointResolver(
 			aws.EndpointResolverFunc(func(service, region string) (aws.Endpoint, error) {
