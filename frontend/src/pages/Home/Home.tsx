@@ -23,8 +23,10 @@ export default function Home() {
     category: 'All Categories',
   });
 
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
+
   useEffect(() => {
-    axios.get("http://localhost:3000/api/products")
+    axios.get(`${BACKEND_URL}/api/products`)
       .then(response => {
         setProducts(response.data);
         console.log("Products: ", response.data);
@@ -32,7 +34,7 @@ export default function Home() {
       .catch(error => {
         console.error("Product Error: ", error);
       });
-    axios.get("http://localhost:3000/api/categories")
+    axios.get(`${BACKEND_URL}/api/categories`)
       .then(response => {
         const categoryNames = response.data.map((cat: { name: string }) => cat.name);
         setCategories(categoryNames);
