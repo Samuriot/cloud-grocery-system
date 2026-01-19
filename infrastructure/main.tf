@@ -1,0 +1,129 @@
+terraform {
+  required_version = ">= 1.0"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = var.aws_region
+}
+
+# Get the latest Amazon Linux 2023 AMI
+data "aws_ami" "amazon_linux" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-*-arm64"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+}
+
+# Get current AWS account ID
+data "aws_caller_identity" "current" {}
+
+# Security Group - Allow HTTP and SSH
+resource "aws_security_group" "app_sg" {
+  name        = "${var.app_name}-sg"
+  description = "Allow HTTP and SSH"
+
+  # SSH
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # HTTP
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # Frontend (React dev server)
+  ingress {
+    from_port   = 8080
+    to_port     = 8080
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # Backend (Go API)
+  ingress {
+    from_port   = 3000
+    to_port     = 3000
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # Allow all outbound traffic
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "${var.app_name}-sg"
+  }
+}
+
+# Backend EC2 Instance
+resource "aws_instance" "backend" {
+  ami             = data.aws_ami.amazon_linux.id
+  instance_type   = var.backend_instance_type
+  security_groups = [aws_security_group.app_sg.name]
+  key_name        = var.ec2_key_pair
+  iam_instance_profile = aws_iam_instance_profile.backend_profile.name
+
+  user_data = <<-EOF
+              #!/bin/bash
+              yum update -y
+              yum install -y golang git
+              EOF
+
+  tags = {
+    Name = "${var.app_name}-backend"
+  }
+}
+
+# Frontend EC2 Instance
+resource "aws_instance" "frontend" {
+  ami             = data.aws_ami.amazon_linux.id
+  instance_type   = var.frontend_instance_type
+  security_groups = [aws_security_group.app_sg.name]
+  key_name        = var.ec2_key_pair
+
+  user_data = <<-EOF
+              #!/bin/bash
+              yum update -y
+              curl -fsSL https://rpm.nodesource.com/setup_18.x | bash -
+              yum install -y nodejs git
+              EOF
+
+  tags = {
+    Name = "${var.app_name}-frontend"
+  }
+}
+
+# S3 Bucket for Images
+resource "aws_s3_bucket" "images" {
+  bucket = "${var.app_name}-images-${data.aws_caller_identity.current.account_id}"
+
+  tags = {
+    Name = "${var.app_name}-images"
+  }
+}

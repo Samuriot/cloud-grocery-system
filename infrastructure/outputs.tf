@@ -1,0 +1,39 @@
+output "backend_public_ip" {
+  description = "Public IP address of the backend instance"
+  value       = aws_instance.backend.public_ip
+}
+
+output "backend_url" {
+  description = "URL of the backend API"
+  value       = "http://${aws_instance.backend.public_ip}:3000"
+}
+
+output "frontend_public_ip" {
+  description = "Public IP address of the frontend instance"
+  value       = aws_instance.frontend.public_ip
+}
+
+output "frontend_url" {
+  description = "URL of the frontend application"
+  value       = "http://${aws_instance.frontend.public_ip}:8080"
+}
+
+output "s3_bucket_name" {
+  description = "Name of the images S3 bucket"
+  value       = aws_s3_bucket.images.id
+}
+
+output "s3_bucket_arn" {
+  description = "ARN of the images S3 bucket"
+  value       = aws_s3_bucket.images.arn
+}
+
+output "backend_role_arn" {
+  description = "IAM role ARN assumed by the backend EC2 instance"
+  value       = aws_iam_role.backend_role.arn
+}
+
+output "backend_instance_profile_name" {
+  description = "IAM instance profile name attached to the backend EC2 instance"
+  value       = aws_iam_instance_profile.backend_profile.name
+}
