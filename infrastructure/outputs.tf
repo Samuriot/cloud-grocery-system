@@ -30,10 +30,10 @@ output "s3_bucket_arn" {
 
 output "backend_role_arn" {
   description = "IAM role ARN assumed by the backend EC2 instance"
-  value       = aws_iam_role.backend_role.arn
+  value       = data.aws_iam_role.backend_role.arn
 }
 
 output "backend_instance_profile_name" {
   description = "IAM instance profile name attached to the backend EC2 instance"
-  value       = aws_iam_instance_profile.backend_profile.name
+  value       = data.aws_iam_instance_profile.backend_profile.name
 }

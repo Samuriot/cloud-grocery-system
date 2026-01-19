@@ -87,7 +87,7 @@ resource "aws_instance" "backend" {
   instance_type   = var.backend_instance_type
   security_groups = [aws_security_group.app_sg.name]
   key_name        = var.ec2_key_pair
-  iam_instance_profile = aws_iam_instance_profile.backend_profile.name
+  iam_instance_profile = data.aws_iam_instance_profile.backend_profile.name
 
   user_data = <<-EOF
               #!/bin/bash
@@ -110,7 +110,7 @@ resource "aws_instance" "frontend" {
   user_data = <<-EOF
               #!/bin/bash
               yum update -y
-              curl -fsSL https://rpm.nodesource.com/setup_18.x | bash -
+              curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
               yum install -y nodejs git
               EOF
 
@@ -121,7 +121,7 @@ resource "aws_instance" "frontend" {
 
 # S3 Bucket for Images
 resource "aws_s3_bucket" "images" {
-  bucket = "${var.app_name}-images-${data.aws_caller_identity.current.account_id}"
+  bucket = "jruiz3-s3-4910"
 
   tags = {
     Name = "${var.app_name}-images"
