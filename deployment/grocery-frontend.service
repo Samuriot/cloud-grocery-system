@@ -6,7 +6,7 @@ After=network.target
 Type=simple
 User=ec2-user
 WorkingDirectory=/home/ec2-user/frontend
-ExecStart=/usr/bin/npx vite preview --host 0.0.0.0 --port 4173
+ExecStart=/usr/bin/npx vite preview --host 0.0.0.0 --port 8080
 Restart=always
 RestartSec=10
 
