@@ -17,6 +17,7 @@ func fetchProducts() []schema.Product {
 }
 
 func getImageURL(imageKey string) string {
+    // Generate presigned URL for S3 object
     presignedUrl, err := awsconfig.GetPresignedURL(imageKey)
     if err == nil {
         return presignedUrl

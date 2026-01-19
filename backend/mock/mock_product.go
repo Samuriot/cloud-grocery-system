@@ -18,13 +18,14 @@ func init() {
 	}
 	s3_bucket_name = os.Getenv("S3_BUCKET_NAME")
 	if s3_bucket_name == "" {
-		s3_bucket_name = "grocery-images"
+		s3_bucket_name = "jruiz3-s3-4910"
 	}
 	s3_bucket_url = fmt.Sprintf("https://%s.s3.amazonaws.com", s3_bucket_name)
 }
 
 func getImageURL(filename string) string {
-	return fmt.Sprintf("%s/%s", s3_bucket_url, filename)
+	// Return just the S3 key (filename) - controller will generate presigned URL
+	return filename
 }
 
 // Mock products data
@@ -47,7 +48,7 @@ func GetMockProducts() []schema.Product {
 			Description: "Farm Harvested Carrots",
 			Ingredients: []string{"Carrot"},
 			Price:       19.99,
-			ImageURL:    getImageURL("fresh-carrots.jpg"),
+			ImageURL:    getImageURL("carrots.jpg"),
 			Categories:  []schema.Category{{Name: "produce"}},
 		},
 		{
@@ -56,7 +57,7 @@ func GetMockProducts() []schema.Product {
 			Description: "Bag of Mixed Veggies",
 			Ingredients: []string{"Carrots", "Peas", "Broccoli"},
 			Price:       9.99,
-			ImageURL:    getImageURL("frozen-mixed-vegetables.jpg"),
+			ImageURL:    getImageURL("mixed-vegetables.jpg"),
 			Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
 		},
 		{
