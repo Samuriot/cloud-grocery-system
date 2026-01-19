@@ -1,34 +1,72 @@
 package mock
 
-import "4910/api/schema"
+import (
+	"4910/api/schema"
+	"fmt"
+	"log"
+	"os"
+	"github.com/joho/godotenv"
+)
+
+var s3_bucket_name string
+var s3_bucket_url string
+
+func init() {
+	err := godotenv.Load()
+	if err != nil {
+		log.Println("Warning: Could not load .env file, using defaults")
+	}
+	s3_bucket_name = os.Getenv("S3_BUCKET_NAME")
+	if s3_bucket_name == "" {
+		s3_bucket_name = "grocery-images"
+	}
+	s3_bucket_url = fmt.Sprintf("https://%s.s3.amazonaws.com", s3_bucket_name)
+}
+
+func getImageURL(filename string) string {
+	return fmt.Sprintf("%s/%s", s3_bucket_url, filename)
+}
 
 // Mock products data
-var MockProducts = []schema.Product{
-	{
-		ID:          "1",
-		Name:        "Mock Product 1",
-		Description: "This is a mock product",
-		Ingredients: []string{"Ingredient A", "Ingredient B"},
-		Price:       9.99,
-		ImageURL:    "http://example.com/image1.jpg",
-		Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
-	},
-	{
-		ID:          "2",
-		Name:        "Mock Product 2",
-		Description: "This is another mock product",
-		Ingredients: []string{"Ingredient C", "Ingredient D"},
-		Price:       19.99,
-		ImageURL:    "http://example.com/image2.jpg",
-		Categories:  []schema.Category{{Name: "produce"}},
-	},
+var MockProducts = []schema.Product{}
+
+func GetMockProducts() []schema.Product {
+	return []schema.Product{
 		{
-		ID:          "3",
-		Name:        "Mock Product 3",
-		Description: "This is a mock product",
-		Ingredients: []string{"Ingredient E", "Ingredient F"},
-		Price:       9.99,
-		ImageURL:    "http://example.com/image3.jpg",
-		Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
-	},
+			ID:          "000000000001",
+			Name:        "Frozen Broccoli",
+			Description: "Frozen Broccoli in a bag",
+			Ingredients: []string{"Broccoli", "Water"},
+			Price:       9.99,
+			ImageURL:    getImageURL("frozen-broccoli.jpg"),
+			Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
+		},
+		{
+			ID:          "000000000002",
+			Name:        "Fresh Carrots",
+			Description: "Farm Harvested Carrots",
+			Ingredients: []string{"Carrot"},
+			Price:       19.99,
+			ImageURL:    getImageURL("fresh-carrots.jpg"),
+			Categories:  []schema.Category{{Name: "produce"}},
+		},
+		{
+			ID:          "000000000003",
+			Name:        "Frozen Mixed Vegetables",
+			Description: "Bag of Mixed Veggies",
+			Ingredients: []string{"Carrots", "Peas", "Broccoli"},
+			Price:       9.99,
+			ImageURL:    getImageURL("frozen-mixed-vegetables.jpg"),
+			Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
+		},
+		{
+			ID:          "000000000004",
+			Name:        "Vanilla Ice Cream",
+			Description: "Organic Vanilla Ice Cream",
+			Ingredients: []string{"Milk", "Vanilla", "Sugar"},
+			Price:       5.99,
+			ImageURL:    getImageURL("vanilla-ice-cream.jpg"),
+			Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-sweets"}, {Name: "ice-cream"}},
+		},
+	}
 }

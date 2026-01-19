@@ -13,7 +13,7 @@ import (
 
 // TODO: implement acutal data fetching logic in HW2
 func fetchProducts() []schema.Product {
-    return mock.MockProducts
+    return mock.GetMockProducts()
 }
 
 func getImageURL(imageKey string) string {

@@ -32,8 +32,8 @@ func TestGetAllProducts(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(products) != len(mock.MockProducts) {
-		t.Fatalf("expected %d products, got %d", len(mock.MockProducts), len(products))
+	if len(products) != len(mock.GetMockProducts()) {
+		t.Fatalf("expected %d products, got %d", len(mock.GetMockProducts()), len(products))
 	}
 }
 
@@ -41,7 +41,7 @@ func TestGetProductByID(t *testing.T) {
 	app := fiber.New()
 	app.Get("/products/:id", controllers.GetProductByID)
 
-	existing := mock.MockProducts[0]
+	existing := mock.GetMockProducts()[0]
 
 	t.Run("existing product", func(t *testing.T) {
 		req := httptest.NewRequest("GET", fmt.Sprintf("/products/%s", existing.ID), nil)

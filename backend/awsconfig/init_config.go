@@ -16,7 +16,7 @@ var s3_bucket string
 func InitS3Client() *s3.Client {
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatal("Error loading .env")
+		log.Println("Error loading .env")
 	}
 
 	region := os.Getenv("AWS_REGION")
