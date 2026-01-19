@@ -9,7 +9,8 @@ WorkingDirectory=/home/ec2-user/backend
 Environment="AWS_REGION=us-east-1"
 Environment="S3_BUCKET_NAME=jruiz3-s3-4910"
 Environment="S3_ENDPOINT_URL=https://s3.us-east-1.amazonaws.com"
-ExecStart=/usr/bin/go run main.go
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+ExecStart=/bin/bash -c 'go run main.go'
 Restart=always
 RestartSec=10
 
