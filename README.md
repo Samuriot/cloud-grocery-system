@@ -8,25 +8,33 @@
 ## Prerequisites
 - Go must be installed (>= Go 1.24.5)
 - NodeJS must be installed (>=Node v24.12.0)
+- Ensure that Terraform is installed (>=v1.14.3)
 
-## Required Files
-- .env file in ~/backend
+## .env for frontend
 ```
-AWS_ACCESS_KEY_ID
-AWS_SECRET_ACCESS_KEY
-S3_BUCKET_NAME
-S3_ENDPOINT_URL
-AWS_REGION
+VITE_BACKEND_URL=http://$BACKEND_IP:3000
 ```
 
-## Backend Instructions
+## AWS Deployment Instructions
+- configure all aws credentials using 
+```
+aws configure
+```
+- get a PEM access key to access your EC2 instances from Learner Lab, and place it in the infrastructure folder
+- navigate to deployment folder, and run 
+```
+chmod u+x complete.sh
+./complete.sh
+```
+
+## Local Backend Instructions
 ```
 cd backend
 go get .
 go run main.go
 ```
 
-## Frontend Instructions
+## Local Frontend Instructions
 ```
 cd frontend
 npm install

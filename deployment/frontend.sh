@@ -8,10 +8,10 @@ set -e
 KEY_FILE="../infrastructure/log.pem"
 EC2_USER="ec2-user"
 
-# Get frontend IP from terraform outputs
+# Get frontend/backend IPs from terraform outputs
 cd ../infrastructure
 FRONTEND_IP=$(terraform output -raw frontend_public_ip)
-BACKEND_IP=$(terraform output -raw backend_public_ip)
+BACKEND_PUBLIC_IP=$(terraform output -raw backend_public_ip)
 cd ../deployment
 
 echo "Deploying frontend to $EC2_USER@$FRONTEND_IP"
@@ -44,7 +44,7 @@ ssh -i "$KEY_FILE" "$EC2_USER@$FRONTEND_IP" << ENDSSH
     
     echo "Creating .env file with backend URL..."
     cat > .env << EOF
-VITE_BACKEND_URL=http://$BACKEND_IP:3000
+VITE_BACKEND_URL=http://$BACKEND_PUBLIC_IP:3000
 EOF
     
     echo "Installing dependencies (this may take a minute)..."

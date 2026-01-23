@@ -100,6 +100,16 @@ resource "aws_instance" "backend" {
   }
 }
 
+# Elastic IP for backend (keeps public IP stable across stop/start)
+resource "aws_eip" "backend" {
+  instance = aws_instance.backend.id
+  domain   = "vpc"
+
+  tags = {
+    Name = "${var.app_name}-backend-eip"
+  }
+}
+
 # Frontend EC2 Instance
 resource "aws_instance" "frontend" {
   ami             = data.aws_ami.amazon_linux.id
@@ -116,6 +126,16 @@ resource "aws_instance" "frontend" {
 
   tags = {
     Name = "${var.app_name}-frontend"
+  }
+}
+
+# Elastic IP for frontend (keeps public IP stable across stop/start)
+resource "aws_eip" "frontend" {
+  instance = aws_instance.frontend.id
+  domain   = "vpc"
+
+  tags = {
+    Name = "${var.app_name}-frontend-eip"
   }
 }
 

@@ -1,6 +1,11 @@
 output "backend_public_ip" {
   description = "Public IP address of the backend instance"
-  value       = aws_instance.backend.public_ip
+  value       = coalesce(try(aws_eip.backend.public_ip, null), aws_instance.backend.public_ip)
+}
+
+output "backend_private_ip" {
+  description = "Private IP address of the backend instance"
+  value       = aws_instance.backend.private_ip
 }
 
 output "backend_url" {
@@ -10,7 +15,12 @@ output "backend_url" {
 
 output "frontend_public_ip" {
   description = "Public IP address of the frontend instance"
-  value       = aws_instance.frontend.public_ip
+  value       = coalesce(try(aws_eip.frontend.public_ip, null), aws_instance.frontend.public_ip)
+}
+
+output "frontend_private_ip" {
+  description = "Private IP address of the frontend instance"
+  value       = aws_instance.frontend.private_ip
 }
 
 output "frontend_url" {
