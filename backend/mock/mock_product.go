@@ -1,10 +1,11 @@
 package mock
 
 import (
-	"4910/api/schema"
+	"4910/api/models"
 	"fmt"
 	"log"
 	"os"
+
 	"github.com/joho/godotenv"
 )
 
@@ -29,10 +30,10 @@ func getImageURL(filename string) string {
 }
 
 // Mock products data
-var MockProducts = []schema.Product{}
+var MockProducts = []models.Product{}
 
-func GetMockProducts() []schema.Product {
-	return []schema.Product{
+func GetMockProducts() []models.Product {
+	return []models.Product{
 		{
 			ID:          "000000000001",
 			Name:        "Frozen Broccoli",
@@ -40,7 +41,7 @@ func GetMockProducts() []schema.Product {
 			Ingredients: []string{"Broccoli", "Water"},
 			Price:       9.99,
 			ImageURL:    getImageURL("frozen-broccoli.jpg"),
-			Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
+			Categories:  []models.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
 		},
 		{
 			ID:          "000000000002",
@@ -49,7 +50,7 @@ func GetMockProducts() []schema.Product {
 			Ingredients: []string{"Carrot"},
 			Price:       19.99,
 			ImageURL:    getImageURL("carrots.jpg"),
-			Categories:  []schema.Category{{Name: "produce"}},
+			Categories:  []models.Category{{Name: "produce"}},
 		},
 		{
 			ID:          "000000000003",
@@ -58,7 +59,7 @@ func GetMockProducts() []schema.Product {
 			Ingredients: []string{"Carrots", "Peas", "Broccoli"},
 			Price:       9.99,
 			ImageURL:    getImageURL("mixed-vegetables.jpg"),
-			Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
+			Categories:  []models.Category{{Name: "frozen"}, {Name: "frozen-vegetables"}},
 		},
 		{
 			ID:          "000000000004",
@@ -67,7 +68,7 @@ func GetMockProducts() []schema.Product {
 			Ingredients: []string{"Milk", "Vanilla", "Sugar"},
 			Price:       5.99,
 			ImageURL:    getImageURL("vanilla-ice-cream.jpg"),
-			Categories:  []schema.Category{{Name: "frozen"}, {Name: "frozen-sweets"}, {Name: "ice-cream"}},
+			Categories:  []models.Category{{Name: "frozen"}, {Name: "frozen-sweets"}, {Name: "ice-cream"}},
 		},
 	}
 }

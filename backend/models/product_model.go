@@ -1,12 +1,15 @@
-package schema
+package models
 
 // Product represents a product model
 type Product struct {
-	ID           string   `json:"id"`
+	ProductID    string   `json:"product_id"`
 	Name         string   `json:"name"`
 	Description  string   `json:"description"`
 	Ingredients  []string `json:"ingredients"`
 	Price        float64  `json:"price"`
 	ImageURL     string   `json:"image_url"`
-	Categories	 []Category `json:"categories"`
+	CategoryIDs  []string `json:"category_ids"`
+	ProductLine  string   `json:"product_line"`
+	CreatedAt    int64    `json:"created_at"`
+	UpdatedAt    int64    `json:"updated_at"`
 }

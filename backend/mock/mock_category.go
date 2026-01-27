@@ -1,47 +1,47 @@
 package mock
 
-import "4910/api/schema"
+import "4910/api/models"
 
 // Mock Category data
-var MockCategories = []schema.Category{
+var MockCategories = []models.Category{
 	{
-		Name: "frozen",
+		Name:           "frozen",
 		ParentCategory: nil,
 	},
 	{
-		Name: "produce",
+		Name:           "produce",
 		ParentCategory: nil,
 	},
 	{
-		Name: "fresh-fruit",
+		Name:           "fresh-fruit",
 		ParentCategory: stringPtr("produce"),
 	},
 	{
-		Name: "fresh-vegetables",
-		ParentCategory: stringPtr("produce"),	
+		Name:           "fresh-vegetables",
+		ParentCategory: stringPtr("produce"),
 	},
 	{
-		Name: "frozen-vegetables",
+		Name:           "frozen-vegetables",
 		ParentCategory: stringPtr("frozen"),
 	},
 	{
-		Name: "ice-cream",
+		Name:           "ice-cream",
 		ParentCategory: stringPtr("frozen"),
 	},
 	{
-		Name: "apples",
+		Name:           "apples",
 		ParentCategory: stringPtr("fresh-fruit"),
 	},
 	{
-		Name: "broccoli",
+		Name:           "broccoli",
 		ParentCategory: stringPtr("fresh-vegetables"),
 	},
 	{
-		Name: "frozen-peas",
+		Name:           "frozen-peas",
 		ParentCategory: stringPtr("frozen-vegetables"),
 	},
 	{
-		Name: "vanilla-ice-cream",
+		Name:           "vanilla-ice-cream",
 		ParentCategory: stringPtr("ice-cream"),
 	},
 }
