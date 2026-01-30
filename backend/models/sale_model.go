@@ -1,11 +1,11 @@
 package models
 
 type Sale struct {
-	SaleID      string   `json:"sale_id"`
-	SalePercent float32  `json:"sale_percent"`
-	ProductIDs  []string `json:"product_ids"`
-	ProductLine string   `json:"product_line"`
-	StartDate   int64    `json:"start_date"`
-	EndDate     int64    `json:"end_date"`
-	CreatedAt   int64    `json:"created_at"`
+	SalesID     string   `json:"sale_id" dynamodbav:"SalesID"`
+	StoreID     string   `json:"store_id" dynamodbav:"StoreID"`
+	SalePercent float32  `json:"sale_percent" dynamodbav:"SalePercent"`
+	ProductIDs  []string `json:"product_ids" dynamodbav:"ProductIDs"`
+	ProductLine string   `json:"product_line" dynamodbav:"ProductLine"`
+	StartDate   int64    `json:"start_date" dynamodbav:"StartDate"`
+	EndDate     int64    `json:"end_date" dynamodbav:"EndDate"`
 }

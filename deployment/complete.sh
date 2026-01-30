@@ -1,18 +1,21 @@
 echo "navigating to infrastructure directory"
 cd ../infrastructure
 
-echo "checking to see if infrastructure already initialized"
-if terraform state list &>/dev/null; then
+echo "initializing terraform"
+terraform init
+
+echo "checking for existing infrastructure"
+if [ -f "terraform.tfstate" ] && [ -s "terraform.tfstate" ]; then
     echo "Deleting all objects from S3 bucket..."
-    aws s3 rm s3://jruiz3-s3-4910 --recursive || echo "No S3 bucket or objects to delete"
+    aws s3 rm s3://jruiz3-s3-4910 --recursive 2>/dev/null || echo "No S3 bucket or objects to delete"
+    echo "Destroying existing infrastructure..."
     terraform destroy -auto-approve
 else
-    echo "No infrastructure to destroy"
+    echo "No existing infrastructure found"
 fi
 
-echo "initializing & running terraform"
-terraform init
-terraform apply
+echo "applying terraform configuration"
+terraform apply -auto-approve
 
 echo "navigating back to deployment directory"
 cd ../deployment
@@ -46,6 +49,12 @@ done
 
 echo "running backend.sh"
 ./backend.sh
+
+echo ""
+echo "Seeding DynamoDB with mock data..."
+cd ../backend
+go run scripts/seed-dynamodb.go
+cd ../deployment
 
 echo ""
 echo "running frontend.sh"

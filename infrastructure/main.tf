@@ -89,6 +89,11 @@ resource "aws_instance" "backend" {
   key_name        = var.ec2_key_pair
   iam_instance_profile = data.aws_iam_instance_profile.backend_profile.name
 
+  root_block_device {
+    volume_size = 20  # GB
+    volume_type = "gp3"
+  }
+
   user_data = <<-EOF
               #!/bin/bash
               yum update -y
@@ -116,6 +121,11 @@ resource "aws_instance" "frontend" {
   instance_type   = var.frontend_instance_type
   security_groups = [aws_security_group.app_sg.name]
   key_name        = var.ec2_key_pair
+
+  root_block_device {
+    volume_size = 20  # GB
+    volume_type = "gp3"
+  }
 
   user_data = <<-EOF
               #!/bin/bash
@@ -145,5 +155,115 @@ resource "aws_s3_bucket" "images" {
 
   tags = {
     Name = "${var.app_name}-images"
+  }
+}
+
+# DynamoDB Table - Products
+resource "aws_dynamodb_table" "products" {
+  name           = "Products"
+  billing_mode   = "PAY_PER_REQUEST"  # On-demand pricing (cheaper for low traffic)
+  hash_key       = "ProductID"
+
+  attribute {
+    name = "ProductID"
+    type = "S"
+  }
+
+  attribute {
+    name = "CategoryID"
+    type = "S"
+  }
+
+  # GSI for querying products by category
+  global_secondary_index {
+    name            = "CategoryID-index"
+    hash_key        = "CategoryID"
+    projection_type = "ALL"
+  }
+
+  tags = {
+    Name = "${var.app_name}-products"
+  }
+}
+
+# DynamoDB Table - Categories
+resource "aws_dynamodb_table" "categories" {
+  name         = "Categories"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "CategoryID"
+
+  attribute {
+    name = "CategoryID"
+    type = "S"
+  }
+
+  tags = {
+    Name = "${var.app_name}-categories"
+  }
+}
+
+# DynamoDB Table - Stores
+resource "aws_dynamodb_table" "stores" {
+  name         = "Stores"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "StoreID"
+
+  attribute {
+    name = "StoreID"
+    type = "S"
+  }
+
+  tags = {
+    Name = "${var.app_name}-stores"
+  }
+}
+
+# DynamoDB Table - Inventory
+resource "aws_dynamodb_table" "inventory" {
+  name         = "Inventory"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "StoreID"
+  range_key    = "ProductID"
+
+  attribute {
+    name = "StoreID"
+    type = "S"
+  }
+
+  attribute {
+    name = "ProductID"
+    type = "S"
+  }
+
+  tags = {
+    Name = "${var.app_name}-inventory"
+  }
+}
+
+# DynamoDB Table - Sales
+resource "aws_dynamodb_table" "sales" {
+  name         = "Sales"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "SalesID"
+
+  attribute {
+    name = "SalesID"
+    type = "S"
+  }
+
+  attribute {
+    name = "StoreID"
+    type = "S"
+  }
+
+  # GSI for querying sales by store
+  global_secondary_index {
+    name            = "StoreID-index"
+    hash_key        = "StoreID"
+    projection_type = "ALL"
+  }
+
+  tags = {
+    Name = "${var.app_name}-sales"
   }
 }

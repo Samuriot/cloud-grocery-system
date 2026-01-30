@@ -3,11 +3,8 @@ package repository
 import (
 	"context"
 	"fmt"
-	"time"
 
-	"4910/api/awsconfig"
 	"4910/api/models"
-
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/feature/dynamodb/attributevalue"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
@@ -21,8 +18,7 @@ type ProductRepository struct {
 }
 
 // NewDynamoDBProductRepository creates a new DynamoDB product repository
-func NewDynamoDBProductRepository(tableName string) *ProductRepository {
-	client := awsconfig.InitDynamoDBClient()
+func NewProductRepository(tableName string, client *dynamodb.Client) *ProductRepository {
 	return &ProductRepository{
 		client:    client,
 		tableName: tableName,
@@ -120,11 +116,6 @@ func (r *ProductRepository) CreateProduct(ctx context.Context, product *models.P
 		return fmt.Errorf("product ID is required")
 	}
 
-	// Set timestamps
-	now := time.Now().Unix()
-	product.CreatedAt = now
-	product.UpdatedAt = now
-
 	// Marshal the product struct to DynamoDB attribute values
 	av, err := attributevalue.MarshalMap(product)
 	if err != nil {
@@ -161,8 +152,6 @@ func (r *ProductRepository) UpdateProduct(ctx context.Context, id string, produc
 		return err
 	}
 
-	// Update the timestamp
-	product.UpdatedAt = time.Now().Unix()
 	product.ProductID = id // Ensure ID matches
 
 	av, err := attributevalue.MarshalMap(product)

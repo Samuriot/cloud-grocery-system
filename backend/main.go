@@ -3,10 +3,13 @@ package main
 import (
 	"log"
 
+	"4910/api/awsconfig"
+	"4910/api/repository"
+	"4910/api/routes"
+
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/logger"
-	"4910/api/routes"
 )
 
 func main() {
@@ -25,14 +28,24 @@ func main() {
 		})
 	})
 
+	// Initialize AWS DBs
+	dynamoClient := awsconfig.InitDynamoDBClient()
+	awsconfig.InitS3Client()
+
+	// Initialize repos
+	productRepo := repository.NewProductRepository("Products", dynamoClient)
+	categoryRepo := repository.NewCategoryRepository("Categories", dynamoClient)
+	storeRepo := repository.NewStoreRepository("Stores", dynamoClient)
+
 	// Setup routes
-	routes.SetupProductRoutes(app)	
-	routes.SetupCategoryRoutes(app)
+	routes.SetupProductRoutes(app, productRepo)	
+	routes.SetupCategoryRoutes(app, categoryRepo)
+	routes.SetupStoreRoutes(app, storeRepo)
 
 	// Root endpoint
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{
-			"message": "Welcome to the Product API",
+			"message": "Welcome to the Grocery Store API",
 		})
 	})
 

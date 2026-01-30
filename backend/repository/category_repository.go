@@ -1,12 +1,9 @@
 package repository
 
 import (
-	"4910/api/awsconfig"
 	"4910/api/models"
 	"context"
 	"fmt"
-	"time"
-
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/feature/dynamodb/attributevalue"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
@@ -20,8 +17,7 @@ type CategoryRepository struct {
 }
 
 // NewDynamoDBCategoryRepository creates a new DynamoDB category repository
-func NewDynamoDBCategoryRepository(tableName string) *CategoryRepository {
-	client := awsconfig.InitDynamoDBClient()
+func NewCategoryRepository(tableName string, client *dynamodb.Client) *CategoryRepository {
 	return &CategoryRepository{
 		client:    client,
 		tableName: tableName,
@@ -86,11 +82,6 @@ func (r *CategoryRepository) CreateCategory(ctx context.Context, category *model
 		return fmt.Errorf("category ID is required")
 	}
 
-	// Set timestamps
-	now := time.Now().Unix()
-	category.CreatedAt = now
-	category.UpdatedAt = now
-
 	av, err := attributevalue.MarshalMap(category)
 	if err != nil {
 		return fmt.Errorf("failed to marshal category: %w", err)
@@ -123,8 +114,6 @@ func (r *CategoryRepository) UpdateCategory(ctx context.Context, id string, cate
 		return err
 	}
 
-	// Update the timestamp
-	category.UpdatedAt = time.Now().Unix()
 	category.CategoryID = id // Ensure ID matches
 
 	av, err := attributevalue.MarshalMap(category)

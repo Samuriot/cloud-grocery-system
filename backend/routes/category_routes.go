@@ -9,10 +9,7 @@ import (
 )
 
 // SetupCategoryRoutes configures all category-related routes
-func SetupCategoryRoutes(app *fiber.App) {
-	// Initialize DynamoDB repository
-	categoryRepo := repository.NewDynamoDBCategoryRepository("Categories")
-
+func SetupCategoryRoutes(app *fiber.App, categoryRepo *repository.CategoryRepository) {
 	// Initialize service
 	categoryService := services.NewCategoryService(categoryRepo)
 

@@ -30,7 +30,7 @@ FRONTEND_SSH
 
 echo ""
 echo "Services starting..."
-echo "Frontend URL: http://$FRONTEND_IP:4173"
+echo "Frontend URL: http://$FRONTEND_IP:8080"
 echo "Backend URL: http://$BACKEND_IP:3000"
 echo ""
 echo "Press Ctrl+C to stop (note: this will close both SSH sessions)"

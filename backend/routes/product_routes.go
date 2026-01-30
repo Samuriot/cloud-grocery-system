@@ -9,9 +9,8 @@ import (
 )
 
 // SetupProductRoutes configures all product-related routes
-func SetupProductRoutes(app *fiber.App) {
+func SetupProductRoutes(app *fiber.App, productRepo *repository.ProductRepository) {
 	// Initialize DynamoDB repository
-	productRepo := repository.NewDynamoDBProductRepository("Products")
 
 	// Initialize service
 	productService := services.NewProductService(productRepo)
