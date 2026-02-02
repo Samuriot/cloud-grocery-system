@@ -20,7 +20,7 @@ VITE_BACKEND_URL=http://$BACKEND_IP:3000
 ```
 aws configure
 ```
-- get a PEM access key to access your EC2 instances from Learner Lab, and place it in the infrastructure folder
+- get a PEM access key to access your EC2 instances from Learner Lab, and place it in the infrastructure folder named log.pem
 - navigate to deployment folder, and run 
 ```
 chmod u+x complete.sh
@@ -32,6 +32,21 @@ chmod u+x complete.sh
 cd backend
 go get .
 go run main.go
+```
+
+## Backend Routes
+```
+/health: used for health checking the API for life
+/api: main prefix for routing requests
+    /categories: CRUD categories
+        /:id: used for querying specific categories
+    /products: CRUD products
+        /:id: used for querying specific products
+        /category/:categoryid: used for getting products of specific category
+    /stores: Getting stores information
+        /:id: used for querying a specific store
+            /inventory: used for getting a store's stock
+            /sales: used for getting a store's discounts
 ```
 
 ## Local Frontend Instructions
