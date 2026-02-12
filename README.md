@@ -16,16 +16,25 @@ VITE_BACKEND_URL=http://$BACKEND_IP:3000
 ```
 
 ## AWS Deployment Instructions
-- configure all aws credentials using 
-```
-aws configure
-```
-- get a PEM access key to access your EC2 instances from Learner Lab, and place it in the infrastructure folder named log.pem
-- navigate to deployment folder, and run 
-```
-chmod u+x complete.sh
-./complete.sh
-```
+1. Configure all aws credentials using 
+    ```bash
+    aws configure
+    ```
+2. configure aws credentials in the backend, by putting the following in a .env within ~/backend
+    ```bash
+    AWS_ACCESS_KEY_ID=xyz
+    AWS_SECRET_ACCESS_KEY=abc
+    AWS_SESSION_TOKEN=123
+    AWS_REGION=us-east-1
+    S3_BUCKET_NAME=s3-bucket-name
+    S3_ENDPOINT_URL=https://s3.us-east-1.amazonaws.com
+    ```
+3. get a PEM access key to access your EC2 instances from Learner Lab, and place it in the infrastructure folder named log.pem
+4. navigate to deployment folder, and run 
+    ```bash
+    chmod u+x complete.sh
+    ./complete.sh
+    ```
 
 ## Local Backend Instructions
 ```
