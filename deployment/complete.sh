@@ -4,6 +4,11 @@ cd ../infrastructure
 echo "initializing terraform"
 terraform init
 
+echo "Building POS Service Lambda package..."
+cd ../deployment
+./package-lambda.sh
+cd ../infrastructure
+
 echo "checking for existing infrastructure"
 if [ -f "terraform.tfstate" ] && [ -s "terraform.tfstate" ]; then
     echo "Deleting all objects from S3 bucket..."
@@ -63,3 +68,18 @@ echo "running frontend.sh"
 echo ""
 echo "running setup-systemd.sh"
 ./setup-systemd.sh
+
+echo ""
+echo "===== Deployment Complete ====="
+echo ""
+echo "EC2 Instances:"
+echo "Backend URL: $(cd ../infrastructure && terraform output -raw backend_url)"
+echo "Frontend URL: $(cd ../infrastructure && terraform output -raw frontend_url)"
+echo ""
+echo "Lambda & API Gateway:"
+echo "POS Service Lambda: $(cd ../infrastructure && terraform output -raw pos_service_lambda_name)"
+echo "API Gateway Endpoint: $(cd ../infrastructure && terraform output -raw pos_api_endpoint)"
+echo "Health Check: $(cd ../infrastructure && terraform output -raw pos_api_full_url)"
+echo ""
+echo "Test the health endpoint:"
+echo "curl $(cd ../infrastructure && terraform output -raw pos_api_full_url)"
