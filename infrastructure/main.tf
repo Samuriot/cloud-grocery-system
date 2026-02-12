@@ -90,7 +90,7 @@ resource "aws_instance" "backend" {
   iam_instance_profile = data.aws_iam_instance_profile.backend_profile.name
 
   root_block_device {
-    volume_size = 20  # GB
+    volume_size = 30  # GB
     volume_type = "gp3"
   }
 
@@ -123,7 +123,7 @@ resource "aws_instance" "frontend" {
   key_name        = var.ec2_key_pair
 
   root_block_device {
-    volume_size = 20  # GB
+    volume_size = 30  # GB
     volume_type = "gp3"
   }
 

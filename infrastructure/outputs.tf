@@ -47,3 +47,23 @@ output "backend_instance_profile_name" {
   description = "IAM instance profile name attached to the backend EC2 instance"
   value       = data.aws_iam_instance_profile.backend_profile.name
 }
+
+output "pos_service_lambda_arn" {
+  description = "ARN of the POS Service Lambda function"
+  value       = aws_lambda_function.pos_service.arn
+}
+
+output "pos_service_lambda_name" {
+  description = "Name of the POS Service Lambda function"
+  value       = aws_lambda_function.pos_service.function_name
+}
+
+output "pos_api_endpoint" {
+  description = "API Gateway endpoint URL for POS Service"
+  value       = aws_apigatewayv2_api.pos_api.api_endpoint
+}
+
+output "pos_api_full_url" {
+  description = "Full URL to test POS Service health endpoint"
+  value       = "${aws_apigatewayv2_api.pos_api.api_endpoint}/health"
+}
