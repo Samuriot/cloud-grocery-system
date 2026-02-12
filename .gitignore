@@ -5,3 +5,8 @@ terraform.tfstate.backup
 .terraform.tfstate.lock.info 
 .terraform/
 *.pem
+.venv
+.DS_Store
+
+__pycache*
+.pytest*
