@@ -60,10 +60,15 @@ output "pos_service_lambda_name" {
 
 output "pos_api_endpoint" {
   description = "API Gateway endpoint URL for POS Service"
-  value       = aws_apigatewayv2_api.pos_api.api_endpoint
+  value       = "https://${aws_api_gateway_rest_api.pos_api.id}.execute-api.${var.aws_region}.amazonaws.com/${aws_api_gateway_stage.pos_stage.stage_name}"
 }
 
 output "pos_api_full_url" {
   description = "Full URL to test POS Service health endpoint"
-  value       = "${aws_apigatewayv2_api.pos_api.api_endpoint}/health"
+  value       = "https://${aws_api_gateway_rest_api.pos_api.id}.execute-api.${var.aws_region}.amazonaws.com/${aws_api_gateway_stage.pos_stage.stage_name}/health"
+}
+
+output "pos_api_key_id" {
+  description = "ID of the generated API key (value must be retrieved via AWS CLI or console)"
+  value       = aws_api_gateway_api_key.pos_api_key.id
 }

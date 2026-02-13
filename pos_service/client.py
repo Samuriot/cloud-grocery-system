@@ -64,6 +64,37 @@ def get_terraform_output(output_name: str) -> str:
         sys.exit(1)
 
 
+def get_api_key_value(api_key_id: str, region: str = "us-east-1") -> str:
+    """Fetch the API Gateway key value via AWS CLI (requires valid AWS creds)."""
+    try:
+        result = subprocess.run(
+            [
+                "aws",
+                "apigateway",
+                "get-api-key",
+                "--api-key",
+                api_key_id,
+                "--include-value",
+                "--region",
+                region,
+                "--query",
+                "value",
+                "--output",
+                "text",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        value = result.stdout.strip()
+        if not value:
+            raise RuntimeError("API key value was empty; check AWS credentials and key state.")
+        return value
+    except subprocess.CalledProcessError as e:
+        print(f"Error fetching API key value: {e.stderr or e.stdout}")
+        sys.exit(1)
+
+
 def print_request(method: str, endpoint: str, params: Dict = None, body: Dict = None):
     """Print request details"""
     print(f"\n{'='*70}")
@@ -83,7 +114,7 @@ def print_response(response: requests.Response):
         print(f"Response: {response.text}")
 
 
-def test_health(api_endpoint: str):
+def test_health(api_endpoint: str, session: requests.Session):
     """Test GET /health endpoint (2 requests)"""
     print("\n" + "="*70)
     print("ENDPOINT: GET /health")
@@ -91,20 +122,20 @@ def test_health(api_endpoint: str):
     
     # Test 1 - First health check
     print_request("GET", "/health")
-    response = requests.get(f"{api_endpoint}/health")
+    response = session.get(f"{api_endpoint}/health")
     print_response(response)
     assert response.status_code == 200, "Health check failed"
     
     # Test 2 - Second health check
     print_request("GET", "/health")
-    response = requests.get(f"{api_endpoint}/health")
+    response = session.get(f"{api_endpoint}/health")
     print_response(response)
     assert response.status_code == 200, "Health check failed"
     
     print("\n✓ Health endpoint tests passed")
 
 
-def test_inventory_check(api_endpoint: str):
+def test_inventory_check(api_endpoint: str, session: requests.Session):
     """Test GET /inventory/check endpoint (2 requests)"""
     print("\n" + "="*70)
     print("ENDPOINT: GET /inventory/check")
@@ -117,7 +148,7 @@ def test_inventory_check(api_endpoint: str):
         "min_qty": 30
     }
     print_request("GET", "/inventory/check", params=params1)
-    response = requests.get(f"{api_endpoint}/inventory/check", params=params1)
+    response = session.get(f"{api_endpoint}/inventory/check", params=params1)
     print_response(response)
     assert response.status_code == 200, f"Expected 200, got {response.status_code}"
     data = response.json()
@@ -130,7 +161,7 @@ def test_inventory_check(api_endpoint: str):
         "min_qty": 40
     }
     print_request("GET", "/inventory/check", params=params2)
-    response = requests.get(f"{api_endpoint}/inventory/check", params=params2)
+    response = session.get(f"{api_endpoint}/inventory/check", params=params2)
     print_response(response)
     assert response.status_code == 200, f"Expected 200, got {response.status_code}"
     data = response.json()
@@ -139,7 +170,7 @@ def test_inventory_check(api_endpoint: str):
     print("\n✓ Inventory check endpoint tests passed")
 
 
-def test_pricing(api_endpoint: str):
+def test_pricing(api_endpoint: str, session: requests.Session):
     """Test GET /pricing endpoint (2 requests)"""
     print("\n" + "="*70)
     print("ENDPOINT: GET /pricing")
@@ -151,7 +182,7 @@ def test_pricing(api_endpoint: str):
         "product_id": "prod-001"
     }
     print_request("GET", "/pricing", params=params1)
-    response = requests.get(f"{api_endpoint}/pricing", params=params1)
+    response = session.get(f"{api_endpoint}/pricing", params=params1)
     print_response(response)
     assert response.status_code == 200, f"Expected 200, got {response.status_code}"
     data = response.json()
@@ -164,7 +195,7 @@ def test_pricing(api_endpoint: str):
         "product_id": "prod-007"
     }
     print_request("GET", "/pricing", params=params2)
-    response = requests.get(f"{api_endpoint}/pricing", params=params2)
+    response = session.get(f"{api_endpoint}/pricing", params=params2)
     print_response(response)
     assert response.status_code == 200, f"Expected 200, got {response.status_code}"
     data = response.json()
@@ -174,7 +205,7 @@ def test_pricing(api_endpoint: str):
     print("\n✓ Pricing endpoint tests passed")
 
 
-def test_inventory_deduct(api_endpoint: str):
+def test_inventory_deduct(api_endpoint: str, session: requests.Session):
     """Test POST /inventory/deduct endpoint (2 requests)"""
     print("\n" + "="*70)
     print("ENDPOINT: POST /inventory/deduct")
@@ -187,7 +218,7 @@ def test_inventory_deduct(api_endpoint: str):
         "quantity": 5
     }
     print_request("POST", "/inventory/deduct", params=params1)
-    response = requests.post(f"{api_endpoint}/inventory/deduct", params=params1)
+    response = session.post(f"{api_endpoint}/inventory/deduct", params=params1)
     print_response(response)
     assert response.status_code == 200, f"Expected 200, got {response.status_code}"
     data = response.json()
@@ -200,7 +231,7 @@ def test_inventory_deduct(api_endpoint: str):
         "quantity": 2
     }
     print_request("POST", "/inventory/deduct", params=params2)
-    response = requests.post(f"{api_endpoint}/inventory/deduct", params=params2)
+    response = session.post(f"{api_endpoint}/inventory/deduct", params=params2)
     print_response(response)
     assert response.status_code == 200, f"Expected 200, got {response.status_code}"
     data = response.json()
@@ -209,7 +240,7 @@ def test_inventory_deduct(api_endpoint: str):
     print("\n✓ Inventory deduct endpoint tests passed")
 
 
-def test_checkout(api_endpoint: str):
+def test_checkout(api_endpoint: str, session: requests.Session):
     """Test POST /checkout endpoint (2 requests)"""
     print("\n" + "="*70)
     print("ENDPOINT: POST /checkout")
@@ -223,7 +254,7 @@ def test_checkout(api_endpoint: str):
         ]
     }
     print_request("POST", "/checkout", body=body1)
-    response = requests.post(
+    response = session.post(
         f"{api_endpoint}/checkout",
         json=body1,
         headers={"Content-Type": "application/json"}
@@ -242,7 +273,7 @@ def test_checkout(api_endpoint: str):
         ]
     }
     print_request("POST", "/checkout", body=body2)
-    response = requests.post(
+    response = session.post(
         f"{api_endpoint}/checkout",
         json=body2,
         headers={"Content-Type": "application/json"}
@@ -263,13 +294,23 @@ def main():
     api_endpoint = get_terraform_output("pos_api_endpoint")
     print(f"API Endpoint: {api_endpoint}")
 
+    # Get API key ID and value
+    print("Fetching API key from Terraform and AWS...")
+    api_key_id = get_terraform_output("pos_api_key_id")
+    api_key_value = get_api_key_value(api_key_id)
+    print("API key retrieved successfully")
+
+    # Shared session with API key header
+    session = requests.Session()
+    session.headers.update({"x-api-key": api_key_value})
+
     try:
         # Test each endpoint
-        test_health(api_endpoint)
-        test_inventory_check(api_endpoint)
-        test_pricing(api_endpoint)
-        test_inventory_deduct(api_endpoint)
-        test_checkout(api_endpoint)
+        test_health(api_endpoint, session)
+        test_inventory_check(api_endpoint, session)
+        test_pricing(api_endpoint, session)
+        test_inventory_deduct(api_endpoint, session)
+        test_checkout(api_endpoint, session)
         
         print("="*70)
         print(f"\nAPI Endpoint: {api_endpoint}")

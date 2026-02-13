@@ -50,57 +50,237 @@ resource "aws_cloudwatch_log_group" "pos_service" {
 }
 
 #############################################
-# API Gateway (HTTP API)
+# API Gateway (REST API with API Key)
 #############################################
 
-# HTTP API Gateway
-resource "aws_apigatewayv2_api" "pos_api" {
-  name          = "${var.app_name}-pos-api"
-  protocol_type = "HTTP"
-  description   = "API Gateway for POS Service"
+# REST API Gateway with proxy-style routing
+resource "aws_api_gateway_rest_api" "pos_api" {
+  name        = "${var.app_name}-pos-api"
+  description = "API Gateway for POS Service (REST with API key)"
 
-  cors_configuration {
-    allow_origins = ["*"]
-    allow_methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
-    allow_headers = ["*"]
-    max_age       = 300
+  endpoint_configuration {
+    types = ["REGIONAL"]
   }
+
+  # Enable CORS for all resources via binary passthrough
+  binary_media_types = ["*/*"]
 
   tags = {
     Name = "${var.app_name}-pos-api"
   }
 }
 
-# Lambda Integration
-resource "aws_apigatewayv2_integration" "pos_integration" {
-  api_id           = aws_apigatewayv2_api.pos_api.id
-  integration_type = "AWS_PROXY"
-  integration_uri  = aws_lambda_function.pos_service.invoke_arn
-  
-  payload_format_version = "2.0"
+# Proxy resource to forward all paths to Lambda
+resource "aws_api_gateway_resource" "pos_proxy" {
+  rest_api_id = aws_api_gateway_rest_api.pos_api.id
+  parent_id   = aws_api_gateway_rest_api.pos_api.root_resource_id
+  path_part   = "{proxy+}"
 }
 
-# Default Route (catch-all)
-resource "aws_apigatewayv2_route" "pos_route" {
-  api_id    = aws_apigatewayv2_api.pos_api.id
-  route_key = "$default"
-  target    = "integrations/${aws_apigatewayv2_integration.pos_integration.id}"
+# ANY method on the root ("/") requires API key
+resource "aws_api_gateway_method" "pos_root_any" {
+  rest_api_id   = aws_api_gateway_rest_api.pos_api.id
+  resource_id   = aws_api_gateway_rest_api.pos_api.root_resource_id
+  http_method   = "ANY"
+  authorization = "NONE"
+  api_key_required = true
 }
 
-# Stage
-resource "aws_apigatewayv2_stage" "pos_stage" {
-  api_id      = aws_apigatewayv2_api.pos_api.id
-  name        = "$default"
-  auto_deploy = true
+# OPTIONS on root for CORS preflight
+resource "aws_api_gateway_method" "pos_root_options" {
+  rest_api_id   = aws_api_gateway_rest_api.pos_api.id
+  resource_id   = aws_api_gateway_rest_api.pos_api.root_resource_id
+  http_method   = "OPTIONS"
+  authorization = "NONE"
+}
 
-  default_route_settings {
-    throttling_burst_limit = 100
-    throttling_rate_limit  = 50
+# ANY method on /{proxy+} requires API key
+resource "aws_api_gateway_method" "pos_proxy_any" {
+  rest_api_id   = aws_api_gateway_rest_api.pos_api.id
+  resource_id   = aws_api_gateway_resource.pos_proxy.id
+  http_method   = "ANY"
+  authorization = "NONE"
+  api_key_required = true
+}
+
+# OPTIONS on /{proxy+} for CORS preflight
+resource "aws_api_gateway_method" "pos_proxy_options" {
+  rest_api_id   = aws_api_gateway_rest_api.pos_api.id
+  resource_id   = aws_api_gateway_resource.pos_proxy.id
+  http_method   = "OPTIONS"
+  authorization = "NONE"
+}
+
+# Lambda proxy integration for root
+resource "aws_api_gateway_integration" "pos_root" {
+  rest_api_id = aws_api_gateway_rest_api.pos_api.id
+  resource_id = aws_api_gateway_rest_api.pos_api.root_resource_id
+  http_method = aws_api_gateway_method.pos_root_any.http_method
+
+  integration_http_method = "POST"
+  type                    = "AWS_PROXY"
+  uri                     = "arn:aws:apigateway:${var.aws_region}:lambda:path/2015-03-31/functions/${aws_lambda_function.pos_service.arn}/invocations"
+}
+
+# Mock integration for root OPTIONS
+resource "aws_api_gateway_integration" "pos_root_options" {
+  rest_api_id = aws_api_gateway_rest_api.pos_api.id
+  resource_id = aws_api_gateway_rest_api.pos_api.root_resource_id
+  http_method = aws_api_gateway_method.pos_root_options.http_method
+
+  type             = "MOCK"
+  request_templates = {
+    "application/json" = "{\"statusCode\":200}"
   }
+}
+
+# Lambda proxy integration for /{proxy+}
+resource "aws_api_gateway_integration" "pos_proxy" {
+  rest_api_id = aws_api_gateway_rest_api.pos_api.id
+  resource_id = aws_api_gateway_resource.pos_proxy.id
+  http_method = aws_api_gateway_method.pos_proxy_any.http_method
+
+  integration_http_method = "POST"
+  type                    = "AWS_PROXY"
+  uri                     = "arn:aws:apigateway:${var.aws_region}:lambda:path/2015-03-31/functions/${aws_lambda_function.pos_service.arn}/invocations"
+}
+
+# Mock integration for /{proxy+} OPTIONS
+resource "aws_api_gateway_integration" "pos_proxy_options" {
+  rest_api_id = aws_api_gateway_rest_api.pos_api.id
+  resource_id = aws_api_gateway_resource.pos_proxy.id
+  http_method = aws_api_gateway_method.pos_proxy_options.http_method
+
+  type             = "MOCK"
+  request_templates = {
+    "application/json" = "{\"statusCode\":200}"
+  }
+}
+
+# Method responses for OPTIONS (root)
+resource "aws_api_gateway_method_response" "pos_root_options" {
+  rest_api_id = aws_api_gateway_rest_api.pos_api.id
+  resource_id = aws_api_gateway_rest_api.pos_api.root_resource_id
+  http_method = aws_api_gateway_method.pos_root_options.http_method
+  status_code = "200"
+
+  response_parameters = {
+    "method.response.header.Access-Control-Allow-Origin"  = true
+    "method.response.header.Access-Control-Allow-Headers" = true
+    "method.response.header.Access-Control-Allow-Methods" = true
+  }
+
+  response_models = {
+    "application/json" = "Empty"
+  }
+}
+
+# Integration response for OPTIONS (root)
+resource "aws_api_gateway_integration_response" "pos_root_options" {
+  rest_api_id = aws_api_gateway_rest_api.pos_api.id
+  resource_id = aws_api_gateway_rest_api.pos_api.root_resource_id
+  http_method = aws_api_gateway_method.pos_root_options.http_method
+  status_code = aws_api_gateway_method_response.pos_root_options.status_code
+
+  response_parameters = {
+    "method.response.header.Access-Control-Allow-Origin"  = "'*'"
+    "method.response.header.Access-Control-Allow-Headers" = "'*'"
+    "method.response.header.Access-Control-Allow-Methods" = "'GET,POST,PUT,DELETE,OPTIONS'"
+  }
+}
+
+# Method responses for OPTIONS (/proxy)
+resource "aws_api_gateway_method_response" "pos_proxy_options" {
+  rest_api_id = aws_api_gateway_rest_api.pos_api.id
+  resource_id = aws_api_gateway_resource.pos_proxy.id
+  http_method = aws_api_gateway_method.pos_proxy_options.http_method
+  status_code = "200"
+
+  response_parameters = {
+    "method.response.header.Access-Control-Allow-Origin"  = true
+    "method.response.header.Access-Control-Allow-Headers" = true
+    "method.response.header.Access-Control-Allow-Methods" = true
+  }
+
+  response_models = {
+    "application/json" = "Empty"
+  }
+}
+
+# Integration response for OPTIONS (/proxy)
+resource "aws_api_gateway_integration_response" "pos_proxy_options" {
+  rest_api_id = aws_api_gateway_rest_api.pos_api.id
+  resource_id = aws_api_gateway_resource.pos_proxy.id
+  http_method = aws_api_gateway_method.pos_proxy_options.http_method
+  status_code = aws_api_gateway_method_response.pos_proxy_options.status_code
+
+  response_parameters = {
+    "method.response.header.Access-Control-Allow-Origin"  = "'*'"
+    "method.response.header.Access-Control-Allow-Headers" = "'*'"
+    "method.response.header.Access-Control-Allow-Methods" = "'GET,POST,PUT,DELETE,OPTIONS'"
+  }
+}
+
+# Deployment and stage
+resource "aws_api_gateway_deployment" "pos_api" {
+  rest_api_id = aws_api_gateway_rest_api.pos_api.id
+
+  triggers = {
+    redeploy = sha1(jsonencode({
+      root_method  = aws_api_gateway_method.pos_root_any.id
+      proxy_method = aws_api_gateway_method.pos_proxy_any.id
+      root_integ   = aws_api_gateway_integration.pos_root.id
+      proxy_integ  = aws_api_gateway_integration.pos_proxy.id
+      root_options_method = aws_api_gateway_method.pos_root_options.id
+      proxy_options_method = aws_api_gateway_method.pos_proxy_options.id
+      root_options_integration = aws_api_gateway_integration.pos_root_options.id
+      proxy_options_integration = aws_api_gateway_integration.pos_proxy_options.id
+      root_options_response = aws_api_gateway_method_response.pos_root_options.id
+      proxy_options_response = aws_api_gateway_method_response.pos_proxy_options.id
+    }))
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_api_gateway_stage" "pos_stage" {
+  rest_api_id   = aws_api_gateway_rest_api.pos_api.id
+  deployment_id = aws_api_gateway_deployment.pos_api.id
+  stage_name    = "prod"
 
   tags = {
     Name = "${var.app_name}-pos-stage"
   }
+}
+
+# Usage plan with API key requirement
+resource "aws_api_gateway_usage_plan" "pos_usage_plan" {
+  name = "${var.app_name}-pos-usage-plan"
+
+  throttle_settings {
+    burst_limit = 100
+    rate_limit  = 50
+  }
+
+  api_stages {
+    api_id = aws_api_gateway_rest_api.pos_api.id
+    stage  = aws_api_gateway_stage.pos_stage.stage_name
+  }
+}
+
+# API key (value generated by API Gateway; not stored in Terraform outputs)
+resource "aws_api_gateway_api_key" "pos_api_key" {
+  name        = "${var.app_name}-pos-api-key"
+  enabled     = true
+  description = "API key for POS REST API"
+}
+
+resource "aws_api_gateway_usage_plan_key" "pos_usage_plan_key" {
+  key_id        = aws_api_gateway_api_key.pos_api_key.id
+  key_type      = "API_KEY"
+  usage_plan_id = aws_api_gateway_usage_plan.pos_usage_plan.id
 }
 
 # Lambda Permission for API Gateway
@@ -109,5 +289,5 @@ resource "aws_lambda_permission" "api_gateway" {
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.pos_service.function_name
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_apigatewayv2_api.pos_api.execution_arn}/*/*"
+  source_arn    = "${aws_api_gateway_rest_api.pos_api.execution_arn}/*/*"
 }
