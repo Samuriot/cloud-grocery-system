@@ -57,7 +57,7 @@ export default function ProductGrid({
 						}}
 						originalPrice={p.price}
 						salePercent={sale?.sale_percent}
-						inStock={true}
+						inStock={quantity > 0}
 						quantity={quantity}
 						showingSpecificStore={true}
 						categoryMap={categoryMap}
