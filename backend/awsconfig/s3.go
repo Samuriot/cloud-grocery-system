@@ -6,6 +6,7 @@ import (
 	"mime/multipart"
 	"path/filepath"
 	"time"
+	"os"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"log"
 	"github.com/joho/godotenv"
@@ -14,7 +15,7 @@ import (
 )
 
 var s3Client *s3.Client = InitS3Client()
-var s3_bucket string = "jruiz3-s3-4910"
+var s3Bucket string
 var region string = "us-east-1"
 
 
@@ -22,6 +23,18 @@ func InitS3Client() *s3.Client {
 	err := godotenv.Load()
 	if err != nil {
 		log.Println("Error loading .env (using defaults or instance profile)")
+	}
+
+	if envBucket := os.Getenv("S3_BUCKET_NAME"); envBucket != "" {
+		s3Bucket = envBucket
+	}
+
+	if envRegion := os.Getenv("AWS_REGION"); envRegion != "" {
+		region = envRegion
+	}
+
+	if s3Bucket == "" {
+		log.Fatal("S3_BUCKET_NAME not set")
 	}
 
 	// Use default credential chain (automatically uses instance profile on EC2)
@@ -46,7 +59,7 @@ func UploadImage(file multipart.File, header *multipart.FileHeader, file_name st
 
     // Upload to S3
     _, err := s3Client.PutObject(context.TODO(), &s3.PutObjectInput{
-        Bucket: aws.String(s3_bucket),
+		Bucket: aws.String(s3Bucket),
         Key:    aws.String(filename),
         Body:   file,
     })
@@ -54,8 +67,11 @@ func UploadImage(file multipart.File, header *multipart.FileHeader, file_name st
         return "", fmt.Errorf("failed to upload image: %w", err)
     }
 
-    // Return the public URL (adjust for your region)
-    url := fmt.Sprintf("https://%s.s3.amazonaws.com/%s", s3_bucket, filename)
+	endpoint := "s3.amazonaws.com"
+	if region != "us-east-1" {
+		endpoint = fmt.Sprintf("s3.%s.amazonaws.com", region)
+	}
+	url := fmt.Sprintf("https://%s.%s/%s", s3Bucket, endpoint, filename)
     return url, nil
 }
 
@@ -63,7 +79,7 @@ func UploadImage(file multipart.File, header *multipart.FileHeader, file_name st
 func GetPresignedURL(key string) (string, error) {
     presignClient := s3.NewPresignClient(s3Client)
     req, err := presignClient.PresignGetObject(context.TODO(), &s3.GetObjectInput{
-        Bucket: aws.String(s3_bucket),
+		Bucket: aws.String(s3Bucket),
         Key:    aws.String(key),
     }, s3.WithPresignExpires(15*time.Minute)) // Expires in 15 minutes
     if err != nil {
