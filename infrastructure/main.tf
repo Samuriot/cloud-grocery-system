@@ -60,6 +60,14 @@ resource "aws_security_group" "app_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # Employee site (Vite dev server)
+  ingress {
+    from_port   = 5174
+    to_port     = 5174
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   # Backend (Go API)
   ingress {
     from_port   = 3000
@@ -90,7 +98,7 @@ resource "aws_instance" "backend" {
   iam_instance_profile = data.aws_iam_instance_profile.backend_profile.name
 
   root_block_device {
-    volume_size = 30  # GB
+    volume_size = var.backend_root_volume_size
     volume_type = "gp3"
   }
 
@@ -123,7 +131,7 @@ resource "aws_instance" "frontend" {
   key_name        = var.ec2_key_pair
 
   root_block_device {
-    volume_size = 30  # GB
+    volume_size = var.frontend_root_volume_size
     volume_type = "gp3"
   }
 
@@ -149,9 +157,44 @@ resource "aws_eip" "frontend" {
   }
 }
 
+# Employee Frontend EC2 Instance
+resource "aws_instance" "employee_frontend" {
+  ami             = data.aws_ami.amazon_linux.id
+  instance_type   = var.employee_instance_type
+  security_groups = [aws_security_group.app_sg.name]
+  key_name        = var.ec2_key_pair
+
+  root_block_device {
+    volume_size = var.employee_root_volume_size
+    volume_type = "gp3"
+  }
+
+  user_data = <<-EOF
+              #!/bin/bash
+              yum update -y
+              curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
+              yum install -y nodejs git
+              EOF
+
+  tags = {
+    Name = "${var.app_name}-employee-frontend"
+  }
+}
+
+# Elastic IP for employee frontend (keeps public IP stable across stop/start)
+resource "aws_eip" "employee_frontend" {
+  instance = aws_instance.employee_frontend.id
+  domain   = "vpc"
+
+  tags = {
+    Name = "${var.app_name}-employee-frontend-eip"
+  }
+}
+
 # S3 Bucket for Images
 resource "aws_s3_bucket" "images" {
-  bucket = "jruiz3-s3-4910"
+  # Prefer caller/account-scoped default to avoid collisions; override via variable if needed.
+  bucket = var.images_bucket_name != "" ? var.images_bucket_name : "${var.app_name}-${data.aws_caller_identity.current.account_id}-images"
 
   tags = {
     Name = "${var.app_name}-images"
