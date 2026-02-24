@@ -14,6 +14,8 @@ cd ../infrastructure
 BACKEND_IP=$(terraform output -raw backend_public_ip)
 S3_BUCKET_NAME=$(terraform output -raw s3_bucket_name)
 AWS_REGION=$(terraform output -raw aws_region)
+COGNITO_USER_POOL_ID=$(terraform output -raw cognito_user_pool_id)
+COGNITO_CLIENT_ID=$(terraform output -raw cognito_user_pool_client_id)
 cd ../deployment
 
 if [ -z "$S3_BUCKET_NAME" ]; then
@@ -52,6 +54,9 @@ ssh -i "$KEY_FILE" "$EC2_USER@$BACKEND_IP" << ENDSSH
 AWS_REGION=${AWS_REGION}
 S3_BUCKET_NAME=${S3_BUCKET_NAME}
 S3_ENDPOINT_URL=https://s3.${AWS_REGION}.amazonaws.com
+COGNITO_REGION=${AWS_REGION}
+COGNITO_USER_POOL_ID=${COGNITO_USER_POOL_ID}
+COGNITO_CLIENT_ID=${COGNITO_CLIENT_ID}
 EOF
     echo "uploading images to s3"
 
