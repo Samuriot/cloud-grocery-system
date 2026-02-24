@@ -12,7 +12,19 @@ EC2_USER="ec2-user"
 # Get backend IP from terraform outputs
 cd ../infrastructure
 BACKEND_IP=$(terraform output -raw backend_public_ip)
+S3_BUCKET_NAME=$(terraform output -raw s3_bucket_name)
+AWS_REGION=$(terraform output -raw aws_region)
 cd ../deployment
+
+if [ -z "$S3_BUCKET_NAME" ]; then
+    echo "S3 bucket name is empty; ensure terraform outputs s3_bucket_name" >&2
+    exit 1
+fi
+
+if [ -z "$AWS_REGION" ]; then
+    echo "AWS region output is empty; ensure terraform outputs aws_region" >&2
+    exit 1
+fi
 
 echo "Deploying backend to $EC2_USER@$BACKEND_IP"
 
@@ -28,7 +40,7 @@ scp -i "$KEY_FILE" backend.tar.gz "$EC2_USER@$BACKEND_IP:/home/$EC2_USER/"
 
 # SSH and extract
 echo "Extracting and setting up on EC2 instance..."
-ssh -i "$KEY_FILE" "$EC2_USER@$BACKEND_IP" << 'ENDSSH'
+ssh -i "$KEY_FILE" "$EC2_USER@$BACKEND_IP" << ENDSSH
     set -e
     
     echo "Extracting archive..."
@@ -36,14 +48,14 @@ ssh -i "$KEY_FILE" "$EC2_USER@$BACKEND_IP" << 'ENDSSH'
     
     echo "Creating .env file..."
     cd backend
-    cat > .env << 'EOF'
-AWS_REGION=us-east-1
-S3_BUCKET_NAME=jruiz3-s3-4910
-S3_ENDPOINT_URL=https://s3.us-east-1.amazonaws.com
+    cat > .env << EOF
+AWS_REGION=${AWS_REGION}
+S3_BUCKET_NAME=${S3_BUCKET_NAME}
+S3_ENDPOINT_URL=https://s3.${AWS_REGION}.amazonaws.com
 EOF
     echo "uploading images to s3"
 
-    aws s3 cp ../backend/images/ s3://jruiz3-s3-4910/ --recursive
+    aws s3 cp ../backend/images/ s3://${S3_BUCKET_NAME}/ --recursive
 
     echo "Backend deployed successfully!"
     echo "To start the server, run: cd backend && go run main.go"
