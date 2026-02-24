@@ -60,7 +60,7 @@ resource "aws_security_group" "app_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  # Employee site (Vite dev server)
+  # Employee site (Vite HTTPS)
   ingress {
     from_port   = 5174
     to_port     = 5174
