@@ -40,7 +40,7 @@ output "employee_frontend_private_ip" {
 
 output "employee_frontend_url" {
   description = "URL of the employee frontend application"
-  value       = "http://${aws_instance.employee_frontend.public_ip}:5174"
+  value       = "https://${aws_instance.employee_frontend.public_ip}:5174"
 }
 
 output "s3_bucket_name" {
