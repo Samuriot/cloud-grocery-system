@@ -72,3 +72,38 @@ output "pos_api_key_id" {
   description = "ID of the generated API key (value must be retrieved via AWS CLI or console)"
   value       = aws_api_gateway_api_key.pos_api_key.id
 }
+
+output "aws_region" {
+  description = "AWS region in use"
+  value       = var.aws_region
+}
+
+output "cognito_callback_url" {
+  description = "Primary Cognito callback URL"
+  value       = try(local.employee_callback_urls[0], "")
+}
+
+output "cognito_logout_url" {
+  description = "Primary Cognito logout URL"
+  value       = try(local.employee_logout_urls[0], "")
+}
+
+output "employee_frontend_host_url" {
+  description = "Derived HTTPS host for employee frontend (nip.io when base URL is not provided)"
+  value       = local.employee_frontend_host_url
+}
+
+output "cognito_hosted_ui_domain" {
+  description = "Fully-qualified Cognito hosted UI domain"
+  value       = "${aws_cognito_user_pool_domain.employee_domain.domain}.auth.${var.aws_region}.amazoncognito.com"
+}
+
+output "reports_bucket_name" {
+  description = "S3 bucket for generated report CSV files"
+  value       = aws_s3_bucket.reports.id
+}
+
+output "report_generator_lambda_name" {
+  description = "Name of the report generator Lambda function"
+  value       = aws_lambda_function.report_generator.function_name
+}

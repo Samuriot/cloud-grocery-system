@@ -291,3 +291,62 @@ resource "aws_lambda_permission" "api_gateway" {
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_api_gateway_rest_api.pos_api.execution_arn}/*/*"
 }
+
+#############################################
+# Report Generator Lambda
+#############################################
+
+resource "aws_lambda_layer_version" "report_service_deps" {
+  filename            = "${path.module}/../report_service/report_service_layer.zip"
+  layer_name          = "${var.app_name}-report-service-deps"
+  source_code_hash    = filebase64sha256("${path.module}/../report_service/report_service_layer.zip")
+  compatible_runtimes = ["python3.11"]
+}
+
+resource "aws_lambda_function" "report_generator" {
+  filename         = "${path.module}/../report_service/report_service.zip"
+  function_name    = "${var.app_name}-report-generator"
+  role             = data.aws_iam_role.backend_role.arn
+  handler          = "main.handler"
+  source_code_hash = filebase64sha256("${path.module}/../report_service/report_service.zip")
+  runtime          = "python3.11"
+  timeout          = 300
+  memory_size      = 512
+  layers           = [aws_lambda_layer_version.report_service_deps.arn]
+
+  environment {
+    variables = {
+      REPORTS_BUCKET = aws_s3_bucket.reports.id
+      ENVIRONMENT    = "production"
+    }
+  }
+
+  tags = { Name = "${var.app_name}-report-generator" }
+}
+
+resource "aws_cloudwatch_log_group" "report_generator" {
+  name              = "/aws/lambda/${aws_lambda_function.report_generator.function_name}"
+  retention_in_days = 7
+  tags              = { Name = "${var.app_name}-report-logs" }
+}
+
+# EventBridge rule — fires every minute to check for due report schedules
+resource "aws_cloudwatch_event_rule" "report_generator_schedule" {
+  name                = "${var.app_name}-report-generator-schedule"
+  description         = "Triggers report generator Lambda every minute"
+  schedule_expression = "rate(1 minute)"
+  tags                = { Name = "${var.app_name}-report-schedule" }
+}
+
+resource "aws_cloudwatch_event_target" "report_generator_target" {
+  rule = aws_cloudwatch_event_rule.report_generator_schedule.name
+  arn  = aws_lambda_function.report_generator.arn
+}
+
+resource "aws_lambda_permission" "eventbridge_report_generator" {
+  statement_id  = "AllowEventBridgeInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.report_generator.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.report_generator_schedule.arn
+}

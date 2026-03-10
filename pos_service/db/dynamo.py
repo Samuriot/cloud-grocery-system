@@ -1,6 +1,8 @@
 import boto3
+import uuid
 from boto3.dynamodb.conditions import Key, Attr
 from datetime import datetime
+from decimal import Decimal
 from typing import Optional, List, Dict, Any
 
 class DynamoClient:
@@ -23,6 +25,7 @@ class DynamoClient:
         self.inventory_table = self.client.Table("Inventory")
         self.sales_table = self.client.Table("Sales")
         self.category_table = self.client.Table("Categories")
+        self.transactions_table = self.client.Table("Transactions")
         self._initialized = True
     
     def get_inventory(self, store_id: str, product_id: str) -> Optional[Dict[str, Any]]:
@@ -101,6 +104,30 @@ class DynamoClient:
                 'error': str(e)
             }
     
+    def record_transaction(self, store_id: str, product_id: str,
+                           product_name: str, quantity: int,
+                           unit_price: float, revenue: float,
+                           category_ids: list) -> bool:
+        """Record a sales transaction for reporting."""
+        try:
+            tx_id = str(uuid.uuid4())
+            timestamp = int(datetime.now().timestamp())
+            self.transactions_table.put_item(Item={
+                'TransactionID': tx_id,
+                'StoreID': store_id,
+                'ProductID': product_id,
+                'ProductName': product_name,
+                'Quantity': quantity,
+                'UnitPrice': Decimal(str(round(unit_price, 2))),
+                'Revenue': Decimal(str(round(revenue, 2))),
+                'CategoryIDs': category_ids if category_ids else [],
+                'Timestamp': timestamp,
+            })
+            return True
+        except Exception as e:
+            print(f"Error recording transaction: {str(e)}")
+            return False
+
     def deduct_inventory_batch(self, store_id: str, items: List[Dict[str, Any]]) -> Dict[str, Any]:
         """
         Deduct quantities from multiple products.

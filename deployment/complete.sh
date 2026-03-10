@@ -7,6 +7,8 @@ terraform init
 echo "Building POS Service Lambda package..."
 cd ../deployment
 ./package-lambda.sh
+echo "Building Report Generation Lambda package..."
+./package-report-lambda.sh
 cd ../infrastructure
 
 echo "checking for existing infrastructure"

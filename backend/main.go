@@ -30,7 +30,7 @@ func main() {
 
 	// Initialize AWS DBs
 	dynamoClient := awsconfig.InitDynamoDBClient()
-	awsconfig.InitS3Client()
+	s3Client := awsconfig.InitS3Client()
 
 	// Initialize repos
 	productRepo := repository.NewProductRepository("Products", dynamoClient)
@@ -41,6 +41,7 @@ func main() {
 	routes.SetupProductRoutes(app, productRepo)	
 	routes.SetupCategoryRoutes(app, categoryRepo)
 	routes.SetupStoreRoutes(app, storeRepo)
+	routes.SetupReportRoutes(app, dynamoClient, s3Client)
 
 	// Root endpoint
 	app.Get("/", func(c *fiber.Ctx) error {

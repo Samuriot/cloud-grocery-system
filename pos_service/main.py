@@ -169,6 +169,12 @@ def deduct_inventory(
     quantity: int = Query(..., gt=0)
 ):
     """Deduct quantity from a single product's inventory"""
+    # Look up product for pricing and transaction recording
+    product = db_client.get_product(product_id)
+    price_info = None
+    if product:
+        price_info = calculate_price_with_sales(product, store_id, product_id)
+
     result = db_client.deduct_inventory(store_id, product_id, quantity)
     
     if not result['success']:
@@ -177,6 +183,20 @@ def deduct_inventory(
             detail=result['error']
         )
     
+    # Record the transaction for reporting
+    if product and price_info:
+        unit_price = price_info['final_price']
+        revenue = unit_price * quantity
+        db_client.record_transaction(
+            store_id=store_id,
+            product_id=product_id,
+            product_name=product['Name'],
+            quantity=quantity,
+            unit_price=unit_price,
+            revenue=revenue,
+            category_ids=product.get('CategoryIDs', []),
+        )
+
     return {
         "message": "Inventory updated successfully",
         "product_id": product_id,
@@ -186,6 +206,14 @@ def deduct_inventory(
 @app.post("/checkout")
 def checkout(request: CheckoutRequest = Body(...)):
     """Process checkout by deducting multiple items from inventory atomically"""
+    # Pre-fetch product info for transaction recording
+    product_cache = {}
+    for cart_item in request.cart_items:
+        product = db_client.get_product(cart_item.product_id)
+        if product:
+            price_info = calculate_price_with_sales(product, request.store_id, cart_item.product_id)
+            product_cache[cart_item.product_id] = (product, price_info)
+
     # Convert Pydantic models to dicts for DB layer
     items = [item.dict() for item in request.cart_items]
     
@@ -200,6 +228,22 @@ def checkout(request: CheckoutRequest = Body(...)):
             }
         )
     
+    # Record transactions for each item
+    for cart_item in request.cart_items:
+        if cart_item.product_id in product_cache:
+            product, price_info = product_cache[cart_item.product_id]
+            unit_price = price_info['final_price']
+            revenue = unit_price * cart_item.quantity
+            db_client.record_transaction(
+                store_id=request.store_id,
+                product_id=cart_item.product_id,
+                product_name=product['Name'],
+                quantity=cart_item.quantity,
+                unit_price=unit_price,
+                revenue=revenue,
+                category_ids=product.get('CategoryIDs', []),
+            )
+
     return {
         "message": "Checkout successful",
         "items_updated": result['items_updated'],

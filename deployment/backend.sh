@@ -12,6 +12,14 @@ EC2_USER="ec2-user"
 # Get backend IP from terraform outputs
 cd ../infrastructure
 BACKEND_IP=$(terraform output -raw backend_public_ip)
+<<<<<<< Updated upstream
+=======
+S3_BUCKET_NAME=$(terraform output -raw s3_bucket_name)
+REPORTS_BUCKET=$(terraform output -raw reports_bucket_name)
+AWS_REGION=$(terraform output -raw aws_region)
+COGNITO_USER_POOL_ID=$(terraform output -raw cognito_user_pool_id)
+COGNITO_CLIENT_ID=$(terraform output -raw cognito_user_pool_client_id)
+>>>>>>> Stashed changes
 cd ../deployment
 
 echo "Deploying backend to $EC2_USER@$BACKEND_IP"
@@ -36,10 +44,14 @@ ssh -i "$KEY_FILE" "$EC2_USER@$BACKEND_IP" << 'ENDSSH'
     
     echo "Creating .env file..."
     cd backend
-    cat > .env << 'EOF'
-AWS_REGION=us-east-1
-S3_BUCKET_NAME=jruiz3-s3-4910
-S3_ENDPOINT_URL=https://s3.us-east-1.amazonaws.com
+    cat > .env << EOF
+AWS_REGION=${AWS_REGION}
+S3_BUCKET_NAME=${S3_BUCKET_NAME}
+REPORTS_BUCKET=${REPORTS_BUCKET}
+S3_ENDPOINT_URL=https://s3.${AWS_REGION}.amazonaws.com
+COGNITO_REGION=${AWS_REGION}
+COGNITO_USER_POOL_ID=${COGNITO_USER_POOL_ID}
+COGNITO_CLIENT_ID=${COGNITO_CLIENT_ID}
 EOF
     echo "uploading images to s3"
 

@@ -267,3 +267,95 @@ resource "aws_dynamodb_table" "sales" {
     Name = "${var.app_name}-sales"
   }
 }
+
+# DynamoDB Table - Transactions (records every inventory deduction with pricing)
+resource "aws_dynamodb_table" "transactions" {
+  name         = "Transactions"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "TransactionID"
+
+  attribute {
+    name = "TransactionID"
+    type = "S"
+  }
+
+  attribute {
+    name = "StoreID"
+    type = "S"
+  }
+
+  attribute {
+    name = "ProductID"
+    type = "S"
+  }
+
+  attribute {
+    name = "Timestamp"
+    type = "N"
+  }
+
+  global_secondary_index {
+    name            = "StoreID-Timestamp-index"
+    hash_key        = "StoreID"
+    range_key       = "Timestamp"
+    projection_type = "ALL"
+  }
+
+  global_secondary_index {
+    name            = "ProductID-Timestamp-index"
+    hash_key        = "ProductID"
+    range_key       = "Timestamp"
+    projection_type = "ALL"
+  }
+
+  tags = {
+    Name = "${var.app_name}-transactions"
+  }
+}
+
+# DynamoDB Table - Report Schedules
+resource "aws_dynamodb_table" "report_schedules" {
+  name         = "ReportSchedules"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "ScheduleID"
+
+  attribute {
+    name = "ScheduleID"
+    type = "S"
+  }
+
+  tags = {
+    Name = "${var.app_name}-report-schedules"
+  }
+}
+
+# DynamoDB Table - Reports (metadata for generated CSV reports)
+resource "aws_dynamodb_table" "reports" {
+  name         = "Reports"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "ScheduleID"
+  range_key    = "ReportID"
+
+  attribute {
+    name = "ScheduleID"
+    type = "S"
+  }
+
+  attribute {
+    name = "ReportID"
+    type = "S"
+  }
+
+  tags = {
+    Name = "${var.app_name}-reports"
+  }
+}
+
+# S3 Bucket for generated report CSV files
+resource "aws_s3_bucket" "reports" {
+  bucket = "${var.app_name}-${data.aws_caller_identity.current.account_id}-reports"
+
+  tags = {
+    Name = "${var.app_name}-reports"
+  }
+}
