@@ -1,0 +1,15 @@
+[Unit]
+Description=Grocery Employee Frontend
+After=network.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/home/ec2-user/frontend-employee
+EnvironmentFile=/home/ec2-user/frontend-employee/.env
+ExecStart=/usr/bin/npx vite preview --host 0.0.0.0 --port 5174
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

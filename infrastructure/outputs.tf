@@ -10,7 +10,7 @@ output "backend_private_ip" {
 
 output "backend_url" {
   description = "URL of the backend API"
-  value       = "http://${aws_instance.backend.public_ip}:3000"
+  value       = "http://${aws_eip.backend.public_ip}:3000"
 }
 
 output "frontend_public_ip" {
@@ -25,7 +25,22 @@ output "frontend_private_ip" {
 
 output "frontend_url" {
   description = "URL of the frontend application"
-  value       = "http://${aws_instance.frontend.public_ip}:8080"
+  value       = "http://${aws_eip.frontend.public_ip}:8080"
+}
+
+output "employee_frontend_public_ip" {
+  description = "Public IP address of the employee frontend instance"
+  value       = coalesce(try(aws_eip.employee_frontend.public_ip, null), aws_instance.employee_frontend.public_ip)
+}
+
+output "employee_frontend_private_ip" {
+  description = "Private IP address of the employee frontend instance"
+  value       = aws_instance.employee_frontend.private_ip
+}
+
+output "employee_frontend_url" {
+  description = "URL of the employee frontend application"
+  value       = "https://${aws_eip.employee_frontend.public_ip}:5174"
 }
 
 output "s3_bucket_name" {

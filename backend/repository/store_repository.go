@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"fmt"
+	"strconv"
+	"time"
 
 	"4910/api/models"
 
@@ -133,4 +135,81 @@ func (r *StoreRepository) GetStoreSales(ctx context.Context, storeID string) ([]
 	}
 
 	return sales, nil
+}
+
+// UpdateInventoryQuantity updates quantity and timestamp for an existing inventory item.
+func (r *StoreRepository) UpdateInventoryQuantity(ctx context.Context, storeID, productID string, quantity int) error {
+	if storeID == "" || productID == "" {
+		return fmt.Errorf("store ID and product ID cannot be empty")
+	}
+
+	_, err := r.client.UpdateItem(ctx, &dynamodb.UpdateItemInput{
+		TableName: aws.String("Inventory"),
+		Key: map[string]types.AttributeValue{
+			"StoreID":   &types.AttributeValueMemberS{Value: storeID},
+			"ProductID": &types.AttributeValueMemberS{Value: productID},
+		},
+		UpdateExpression:    aws.String("SET Quantity = :q, LastUpdated = :u"),
+		ConditionExpression: aws.String("attribute_exists(StoreID) AND attribute_exists(ProductID)"),
+		ExpressionAttributeValues: map[string]types.AttributeValue{
+			":q": &types.AttributeValueMemberN{Value: strconv.Itoa(quantity)},
+			":u": &types.AttributeValueMemberN{Value: strconv.FormatInt(time.Now().Unix(), 10)},
+		},
+	})
+	if err != nil {
+		return fmt.Errorf("failed to update inventory item: %w", err)
+	}
+
+	return nil
+}
+
+// AddInventoryItem creates a new inventory record for a store/product.
+func (r *StoreRepository) AddInventoryItem(ctx context.Context, storeID, productID string, quantity int) error {
+	if storeID == "" || productID == "" {
+		return fmt.Errorf("store ID and product ID cannot be empty")
+	}
+
+	item := models.Inventory{
+		StoreID:     storeID,
+		ProductID:   productID,
+		Quantity:    quantity,
+		LastUpdated: time.Now().Unix(),
+	}
+
+	av, err := attributevalue.MarshalMap(item)
+	if err != nil {
+		return fmt.Errorf("failed to marshal inventory item: %w", err)
+	}
+
+	_, err = r.client.PutItem(ctx, &dynamodb.PutItemInput{
+		TableName:           aws.String("Inventory"),
+		Item:                av,
+		ConditionExpression: aws.String("attribute_not_exists(StoreID) AND attribute_not_exists(ProductID)"),
+	})
+	if err != nil {
+		return fmt.Errorf("failed to add inventory item: %w", err)
+	}
+
+	return nil
+}
+
+// DeleteInventoryItem removes an inventory record.
+func (r *StoreRepository) DeleteInventoryItem(ctx context.Context, storeID, productID string) error {
+	if storeID == "" || productID == "" {
+		return fmt.Errorf("store ID and product ID cannot be empty")
+	}
+
+	_, err := r.client.DeleteItem(ctx, &dynamodb.DeleteItemInput{
+		TableName: aws.String("Inventory"),
+		Key: map[string]types.AttributeValue{
+			"StoreID":   &types.AttributeValueMemberS{Value: storeID},
+			"ProductID": &types.AttributeValueMemberS{Value: productID},
+		},
+		ConditionExpression: aws.String("attribute_exists(StoreID) AND attribute_exists(ProductID)"),
+	})
+	if err != nil {
+		return fmt.Errorf("failed to delete inventory item: %w", err)
+	}
+
+	return nil
 }

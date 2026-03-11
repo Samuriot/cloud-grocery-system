@@ -70,3 +70,48 @@ func (s *StoreService) GetStoreSales(ctx context.Context, storeID string) ([]mod
 
 	return sales, nil
 }
+
+// UpdateInventoryQuantity updates the quantity for a product in a store.
+func (s *StoreService) UpdateInventoryQuantity(ctx context.Context, storeID, productID string, quantity int) error {
+	if storeID == "" || productID == "" {
+		return fmt.Errorf("store ID and product ID cannot be empty")
+	}
+	if quantity < 0 {
+		return fmt.Errorf("quantity cannot be negative")
+	}
+
+	if err := s.repo.UpdateInventoryQuantity(ctx, storeID, productID, quantity); err != nil {
+		return fmt.Errorf("failed to update inventory quantity: %w", err)
+	}
+
+	return nil
+}
+
+// AddInventoryItem adds a product to a store's inventory with initial quantity.
+func (s *StoreService) AddInventoryItem(ctx context.Context, storeID, productID string, quantity int) error {
+	if storeID == "" || productID == "" {
+		return fmt.Errorf("store ID and product ID cannot be empty")
+	}
+	if quantity < 0 {
+		return fmt.Errorf("quantity cannot be negative")
+	}
+
+	if err := s.repo.AddInventoryItem(ctx, storeID, productID, quantity); err != nil {
+		return fmt.Errorf("failed to add inventory item: %w", err)
+	}
+
+	return nil
+}
+
+// RemoveInventoryItem removes a product from a store's inventory.
+func (s *StoreService) RemoveInventoryItem(ctx context.Context, storeID, productID string) error {
+	if storeID == "" || productID == "" {
+		return fmt.Errorf("store ID and product ID cannot be empty")
+	}
+
+	if err := s.repo.DeleteInventoryItem(ctx, storeID, productID); err != nil {
+		return fmt.Errorf("failed to remove inventory item: %w", err)
+	}
+
+	return nil
+}
