@@ -1,8 +1,10 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, RequireAuth } from "./auth/AuthContext";
+import NavBar from "./components/NavBar";
 import Callback from "./pages/Callback";
 import Inventory from "./pages/Inventory";
 import Login from "./pages/Login";
+import Reports from "./pages/Reports";
 
 export default function App() {
 	return (
@@ -14,7 +16,17 @@ export default function App() {
 					path="/"
 					element={
 						<RequireAuth>
+							<NavBar />
 							<Inventory />
+						</RequireAuth>
+					}
+				/>
+				<Route
+					path="/reports"
+					element={
+						<RequireAuth>
+							<NavBar />
+							<Reports />
 						</RequireAuth>
 					}
 				/>

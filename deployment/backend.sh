@@ -51,10 +51,14 @@ ssh -i "$KEY_FILE" "$EC2_USER@$BACKEND_IP" << ENDSSH
     
     echo "Creating .env file..."
     cd backend
-    cat > .env << 'EOF'
-AWS_REGION=us-east-1
-S3_BUCKET_NAME=jruiz3-s3-4910
-S3_ENDPOINT_URL=https://s3.us-east-1.amazonaws.com
+    cat > .env << EOF
+AWS_REGION=${AWS_REGION}
+S3_BUCKET_NAME=${S3_BUCKET_NAME}
+REPORTS_BUCKET=${REPORTS_BUCKET}
+S3_ENDPOINT_URL=https://s3.${AWS_REGION}.amazonaws.com
+COGNITO_REGION=${AWS_REGION}
+COGNITO_USER_POOL_ID=${COGNITO_USER_POOL_ID}
+COGNITO_CLIENT_ID=${COGNITO_CLIENT_ID}
 EOF
     echo "uploading images to s3"
 
